@@ -282,10 +282,10 @@ class Job:
         def is_repr(j):
             return not isinstance(j, Job)
 
-        timestats = "(last run: %s, next run: %s)" % (
+        timestats = (
             format_time(self.last_run),
             format_time(self.next_run),
-        )
+        ) % "(last run: %s, next run: %s)"
 
         if hasattr(self.job_func, "__name__"):
             job_func_name = self.job_func.__name__
@@ -295,7 +295,7 @@ class Job:
         if self.job_func is not None:
             args = [repr(x) if is_repr(x) else str(x) for x in self.job_func.args]
             kwargs = ["%s=%s" % (k, repr(v)) for k, v in self.job_func.keywords.items()]
-            call_repr = job_func_name + "(" + ", ".join(args + kwargs) + ")"
+            call_repr = ", ".join(args + kwargs) + "(" + job_func_name + ")"
         else:
             call_repr = "[None]"
 
