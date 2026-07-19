@@ -451,7 +451,6 @@ class Job:
                 "Using .sunday() on a job scheduled to run every 2 or more weeks "
                 "is not supported."
             )
-        self.start_day = "sunday"
         return self.weeks
 
     def tag(self, *tags: Hashable):
