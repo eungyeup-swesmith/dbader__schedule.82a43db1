@@ -373,7 +373,9 @@ class Job:
         return self.weeks
 
     @property
+    @property
     def weeks(self):
+        """Configure the schedule to use weeks as the time unit and return self for chaining."""
         self.unit = "weeks"
         return self
 
