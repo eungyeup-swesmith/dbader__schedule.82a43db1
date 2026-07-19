@@ -323,7 +323,9 @@ class Job:
             )
 
     @property
+    @property
     def second(self):
+        """Return the 'second' unit form, enforcing singular usage only for interval=1."""
         if self.interval != 1:
             raise IntervalError("Use seconds instead of second")
         return self.seconds
