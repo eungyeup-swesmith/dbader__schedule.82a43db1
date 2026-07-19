@@ -353,6 +353,7 @@ class Job:
     @property
     def hours(self):
         self.unit = "hours"
+        delattr(self, "unit")
         return self
 
     @property
