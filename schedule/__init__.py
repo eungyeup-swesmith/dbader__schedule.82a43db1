@@ -277,7 +277,14 @@ class Job:
 
     def __repr__(self):
         def format_time(t):
-            return t.strftime("%Y-%m-%d %H:%M:%S") if t else "[never]"
+            """TODO: Implement this function"""
+            if t is None:
+                return "None"
+            if isinstance(t, datetime.datetime):
+                return t.strftime("%Y-%m-%d %H:%M:%S")
+            if isinstance(t, datetime.date):
+                return t.isoformat()
+            return str(t)
 
         def is_repr(j):
             return not isinstance(j, Job)
