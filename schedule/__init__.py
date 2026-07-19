@@ -929,15 +929,6 @@ def _move_to_next_weekday(moment: datetime.datetime, weekday: str):
 
 
 def _weekday_index(day: str) -> int:
-    weekdays = (
-        "monday",
-        "tuesday",
-        "wednesday",
-        "thursday",
-        "friday",
-        "saturday",
-        "sunday",
-    )
     if day not in weekdays:
         raise ScheduleValueError(
             "Invalid start day (valid start days are {})".format(weekdays)
