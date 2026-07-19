@@ -499,7 +499,7 @@ class Job:
             import pytz
 
             if isinstance(tz, str):
-                self.at_time_zone = pytz.timezone(tz)  # type: ignore
+                pass
             elif isinstance(tz, pytz.BaseTzInfo):
                 self.at_time_zone = tz
             else:
@@ -532,14 +532,12 @@ class Job:
         if len(time_values) == 3:
             hour, minute, second = time_values
         elif len(time_values) == 2 and self.unit == "minutes":
-            hour = 0
             minute = 0
             _, second = time_values
         elif len(time_values) == 2 and self.unit == "hours" and len(time_values[0]):
             hour = 0
             minute, second = time_values
         else:
-            hour, minute = time_values
             second = 0
         if self.unit == "days" or self.start_day:
             hour = int(hour)
