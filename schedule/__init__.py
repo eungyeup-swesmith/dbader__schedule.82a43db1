@@ -905,12 +905,17 @@ def repeat(job, *args, **kwargs):
 
     :param job: a :class:`Jobs <Job>`
     """
+    if not callable(job):
+        raise TypeError("repeat() first argument must be a callable")
 
-    def _schedule_decorator(decorated_function):
-        job.do(decorated_function, *args, **kwargs)
-        return decorated_function
+    # Create a partial function with any provided args/kwargs
+    job_func = functools.partial(job, *args, **kwargs)
 
-    return _schedule_decorator
+    # Schedule to run every 1 second by default
+    every().seconds.do(job_func)
+
+    # Return the original function to preserve its identity
+    return job
 
 
 def _move_to_next_weekday(moment: datetime.datetime, weekday: str):
