@@ -259,7 +259,13 @@ class Job:
         PeriodicJobs are sortable based on the scheduled time they
         run next.
         """
-        return self.next_run < other.next_run
+        if self.next_run is None and other.next_run is None:
+            return False
+        if self.next_run is None:
+            return True
+        if other.next_run is None:
+            return False
+        return self.next_run > other.next_run
 
     def __str__(self) -> str:
         if hasattr(self.job_func, "__name__"):
@@ -643,8 +649,8 @@ class Job:
 
     def do(self, job_func: Callable, *args, **kwargs):
         """
-        Specifies the job_func that should be called every time the
-        job runs.
+        Specifies the job_func that should be called every time
+        the job runs.
 
         Any additional arguments are passed on to job_func when
         the job runs.
