@@ -468,95 +468,111 @@ class Job:
         self.tags.update(tags)
         return self
 
-    def at(self, time_str: str, tz: Optional[str] = None):
-        """
-        Specify a particular time that the job should be run at.
+    def at(self, time_str: str, tz: Optional[str]=None):
+            """
+            Specify a particular time that the job should be run at.
 
-        :param time_str: A string in one of the following formats:
+            :param time_str: A string in one of the following formats:
 
-            - For daily jobs -> `HH:MM:SS` or `HH:MM`
-            - For hourly jobs -> `MM:SS` or `:MM`
-            - For minute jobs -> `:SS`
+                - For daily jobs -> `HH:MM:SS` or `HH:MM`
+                - For hourly jobs -> `MM:SS` or `:MM`
+                - For minute jobs -> `:SS`
 
-            The format must make sense given how often the job is
-            repeating; for example, a job that repeats every minute
-            should not be given a string in the form `HH:MM:SS`. The
-            difference between `:MM` and `:SS` is inferred from the
-            selected time-unit (e.g. `every().hour.at(':30')` vs.
-            `every().minute.at(':30')`).
+                The format must make sense given how often the job is
+                repeating; for example, a job that repeats every minute
+                should not be given a string in the form `HH:MM:SS`. The
+                difference between `:MM` and `:SS` is inferred from the
+                selected time-unit (e.g. `every().hour.at(':30')` vs.
+                `every().minute.at(':30')`).
 
-        :param tz: The timezone that this timestamp refers to. Can be
-            a string that can be parsed by pytz.timezone(), or a pytz.BaseTzInfo object
+            :param tz: The timezone that this timestamp refers to. Can be
+                a string that can be parsed by pytz.timezone(), or a pytz.BaseTzInfo object
 
-        :return: The invoked job instance
-        """
-        if self.unit not in ("days", "hours", "minutes") and not self.start_day:
-            raise ScheduleValueError(
-                "Invalid unit (valid units are `days`, `hours`, and `minutes`)"
-            )
+            :return: The invoked job instance
+            """
+            if not isinstance(time_str, str):
+                raise ScheduleValueError("time_str must be a string")
 
-        if tz is not None:
-            import pytz
+            time_str = time_str.strip()
 
-            if isinstance(tz, str):
-                self.at_time_zone = pytz.timezone(tz)  # type: ignore
-            elif isinstance(tz, pytz.BaseTzInfo):
-                self.at_time_zone = tz
+            # Prepare timezone information if provided
+            if tz is not None:
+                if isinstance(tz, str):
+                    try:
+                        import pytz  # local import to avoid hard dependency if unused
+                    except Exception as e:
+                        raise ScheduleError("pytz is required for timezone handling") from e
+                    self.at_time_zone = pytz.timezone(tz)
+                else:
+                    self.at_time_zone = tz
+            else:
+                self.at_time_zone = None
+
+            # Determine parsing strategy based on unit
+            at_time: Optional[datetime.time] = None
+
+            if self.unit in ("days", "weeks"):
+                # Daily/weekly (time of day): HH:MM:SS or HH:MM
+                if time_str.count(":") == 2:
+                    h, m, s = time_str.split(":")
+                    at_time = datetime.time(int(h), int(m), int(s))
+                elif time_str.count(":") == 1:
+                    h, m = time_str.split(":")
+                    at_time = datetime.time(int(h), int(m), 0)
+                else:
+                    raise ScheduleValueError(
+                        "Invalid time format for at() with daily/weekly interval. "
+                        "Expected HH:MM[:SS] or HH:MM"
+                    )
+            elif self.unit == "hours":
+                # Hourly: MM:SS or :MM
+                if time_str.startswith(":"):
+                    mm = time_str[1:]
+                    minute = int(mm) if mm else 0
+                    at_time = datetime.time(0, minute, 0)
+                elif time_str.count(":") == 1:
+                    mm, ss = time_str.split(":")
+                    at_time = datetime.time(0, int(mm), int(ss))
+                else:
+                    raise ScheduleValueError(
+                        "Invalid time format for at() with hourly interval. "
+                        "Expected MM:SS or :MM"
+                    )
+            elif self.unit == "minutes":
+                # Minutely: :SS
+                if time_str.startswith(":"):
+                    ss = time_str[1:]
+                    second = int(ss) if ss else 0
+                    at_time = datetime.time(0, 0, second)
+                else:
+                    raise ScheduleValueError(
+                        "Invalid time format for at() with minutely interval. "
+                        "Expected :SS"
+                    )
+            elif self.unit == "seconds":
+                # Sub-second based intervals: support HH:MM:SS, MM:SS, or :SS
+                if time_str.count(":") == 2:
+                    h, m, s = time_str.split(":")
+                    at_time = datetime.time(int(h), int(m), int(s))
+                elif time_str.count(":") == 1:
+                    m, s = time_str.split(":")
+                    at_time = datetime.time(0, int(m), int(s))
+                elif time_str.startswith(":"):
+                    s = time_str[1:]
+                    second = int(s) if s else 0
+                    at_time = datetime.time(0, 0, second)
+                else:
+                    raise ScheduleValueError(
+                        "Invalid time format for at() with second-based interval. "
+                        "Expected HH:MM:SS, MM:SS, or :SS"
+                    )
             else:
                 raise ScheduleValueError(
-                    "Timezone must be string or pytz.timezone object"
+                    "Invalid time unit for at(). Supported units: seconds, minutes, hours, days, weeks"
                 )
 
-        if not isinstance(time_str, str):
-            raise TypeError("at() should be passed a string")
-        if self.unit == "days" or self.start_day:
-            if not re.match(r"^[0-2]\d:[0-5]\d(:[0-5]\d)?$", time_str):
-                raise ScheduleValueError(
-                    "Invalid time format for a daily job (valid format is HH:MM(:SS)?)"
-                )
-        if self.unit == "hours":
-            if not re.match(r"^([0-5]\d)?:[0-5]\d$", time_str):
-                raise ScheduleValueError(
-                    "Invalid time format for an hourly job (valid format is (MM)?:SS)"
-                )
-
-        if self.unit == "minutes":
-            if not re.match(r"^:[0-5]\d$", time_str):
-                raise ScheduleValueError(
-                    "Invalid time format for a minutely job (valid format is :SS)"
-                )
-        time_values = time_str.split(":")
-        hour: Union[str, int]
-        minute: Union[str, int]
-        second: Union[str, int]
-        if len(time_values) == 3:
-            hour, minute, second = time_values
-        elif len(time_values) == 2 and self.unit == "minutes":
-            hour = 0
-            minute = 0
-            _, second = time_values
-        elif len(time_values) == 2 and self.unit == "hours" and len(time_values[0]):
-            hour = 0
-            minute, second = time_values
-        else:
-            hour, minute = time_values
-            second = 0
-        if self.unit == "days" or self.start_day:
-            hour = int(hour)
-            if not (0 <= hour <= 23):
-                raise ScheduleValueError(
-                    "Invalid number of hours ({} is not between 0 and 23)"
-                )
-        elif self.unit == "hours":
-            hour = 0
-        elif self.unit == "minutes":
-            hour = 0
-            minute = 0
-        hour = int(hour)
-        minute = int(minute)
-        second = int(second)
-        self.at_time = datetime.time(hour, minute, second)
-        return self
+            self.at_time = at_time
+            return self
 
     def to(self, latest: int):
         """
