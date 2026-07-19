@@ -115,7 +115,7 @@ class Scheduler:
             len(self.jobs),
             delay_seconds,
         )
-        for job in self.jobs[:]:
+        for job in self.jobs:
             self._run_job(job)
             time.sleep(delay_seconds)
 
