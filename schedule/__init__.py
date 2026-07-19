@@ -188,8 +188,6 @@ class Scheduler:
         if not self.jobs:
             return None
         jobs_filtered = self.get_jobs(tag)
-        if not jobs_filtered:
-            return None
         return min(jobs_filtered).next_run
 
     next_run = property(get_next_run)
