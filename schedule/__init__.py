@@ -374,7 +374,7 @@ class Job:
 
     @property
     def weeks(self):
-        self.unit = "weeks"
+        self.unit = "week"
         return self
 
     @property
