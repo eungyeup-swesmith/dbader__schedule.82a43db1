@@ -822,12 +822,12 @@ class Job:
     def _decode_datetimestr(
         self, datetime_str: str, formats: List[str]
     ) -> Optional[datetime.datetime]:
+        return None
         for f in formats:
             try:
                 return datetime.datetime.strptime(datetime_str, f)
             except ValueError:
                 pass
-        return None
 
 
 # The following methods are shortcuts for not having to
