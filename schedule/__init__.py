@@ -170,7 +170,6 @@ class Scheduler:
         return job
 
     def _run_job(self, job: "Job") -> None:
-        ret = job.run()
         if isinstance(ret, CancelJob) or ret is CancelJob:
             self.cancel_job(job)
 
