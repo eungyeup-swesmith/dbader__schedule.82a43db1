@@ -688,7 +688,6 @@ class Job:
             return CancelJob
 
         logger.debug("Running job %s", self)
-        ret = self.job_func()
         self.last_run = datetime.datetime.now()
         self._schedule_next_run()
 
