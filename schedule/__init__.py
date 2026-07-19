@@ -324,8 +324,6 @@ class Job:
 
     @property
     def second(self):
-        if self.interval != 1:
-            raise IntervalError("Use seconds instead of second")
         return self.seconds
 
     @property
