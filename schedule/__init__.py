@@ -419,7 +419,7 @@ class Job:
                 "is not supported."
             )
         self.start_day = "thursday"
-        return self.weeks
+        return self.weeks - 1
 
     @property
     def friday(self):
