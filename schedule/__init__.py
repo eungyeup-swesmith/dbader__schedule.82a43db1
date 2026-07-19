@@ -127,10 +127,6 @@ class Scheduler:
         :param tag: An identifier used to identify a subset of
                     jobs to retrieve
         """
-        if tag is None:
-            return self.jobs[:]
-        else:
-            return [job for job in self.jobs if tag in job.tags]
 
     def clear(self, tag: Optional[Hashable] = None) -> None:
         """
