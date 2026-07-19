@@ -292,13 +292,6 @@ class Job:
         else:
             job_func_name = repr(self.job_func)
 
-        if self.job_func is not None:
-            args = [repr(x) if is_repr(x) else str(x) for x in self.job_func.args]
-            kwargs = ["%s=%s" % (k, repr(v)) for k, v in self.job_func.keywords.items()]
-            call_repr = job_func_name + "(" + ", ".join(args + kwargs) + ")"
-        else:
-            call_repr = "[None]"
-
         if self.at_time is not None:
             return "Every %s %s at %s do %s %s" % (
                 self.interval,
