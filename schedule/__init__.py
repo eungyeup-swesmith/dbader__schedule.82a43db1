@@ -725,8 +725,6 @@ class Job:
 
         if self.at_time is not None:
             next_run = self._move_to_at_time(next_run)
-
-        period = datetime.timedelta(**{self.unit: interval})
         if interval != 1:
             next_run += period
 
