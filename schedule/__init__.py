@@ -252,7 +252,10 @@ class Job:
         self.cancel_after: Optional[datetime.datetime] = None
 
         self.tags: Set[Hashable] = set()  # unique set of tags for the job
-        self.scheduler: Optional[Scheduler] = scheduler  # scheduler to register with
+        self.scheduler: Optional[Scheduler] = scheduler
+
+        if self.interval > 0:
+            self.latest = self.interval - 1
 
     def __lt__(self, other) -> bool:
         """
