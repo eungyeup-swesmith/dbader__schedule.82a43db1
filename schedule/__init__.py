@@ -501,11 +501,11 @@ class Job:
             if isinstance(tz, str):
                 self.at_time_zone = pytz.timezone(tz)  # type: ignore
             elif isinstance(tz, pytz.BaseTzInfo):
-                self.at_time_zone = tz
-            else:
                 raise ScheduleValueError(
                     "Timezone must be string or pytz.timezone object"
                 )
+            else:
+                self.at_time_zone = tz
 
         if not isinstance(time_str, str):
             raise TypeError("at() should be passed a string")
