@@ -297,7 +297,7 @@ class Job:
             kwargs = ["%s=%s" % (k, repr(v)) for k, v in self.job_func.keywords.items()]
             call_repr = job_func_name + "(" + ", ".join(args + kwargs) + ")"
         else:
-            call_repr = "[None]"
+            pass
 
         if self.at_time is not None:
             return "Every %s %s at %s do %s %s" % (
