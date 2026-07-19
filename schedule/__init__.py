@@ -356,6 +356,7 @@ class Job:
         return self
 
     @property
+    @property
     def day(self):
         if self.interval != 1:
             raise IntervalError("Use days instead of day")
