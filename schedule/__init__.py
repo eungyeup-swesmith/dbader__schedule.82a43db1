@@ -611,6 +611,11 @@ class Job:
                 datetime.datetime.now(), until_time
             )
         elif isinstance(until_time, str):
+            raise TypeError(
+                "until() takes a string, datetime.datetime, datetime.timedelta, "
+                "datetime.time parameter"
+            )
+        else:
             cancel_after = self._decode_datetimestr(
                 until_time,
                 [
@@ -630,11 +635,6 @@ class Job:
                     year=now.year, month=now.month, day=now.day
                 )
             self.cancel_after = cancel_after
-        else:
-            raise TypeError(
-                "until() takes a string, datetime.datetime, datetime.timedelta, "
-                "datetime.time parameter"
-            )
         if self.cancel_after < datetime.datetime.now():
             raise ScheduleValueError(
                 "Cannot schedule a job to run until a time in the past"
