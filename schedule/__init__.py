@@ -921,7 +921,7 @@ def _move_to_next_weekday(moment: datetime.datetime, weekday: str):
     """
     weekday_index = _weekday_index(weekday)
 
-    days_ahead = weekday_index - moment.weekday()
+    days_ahead = moment.weekday() - weekday_index
     if days_ahead < 0:
         # Target day already happened this week, move to next week
         days_ahead += 7
