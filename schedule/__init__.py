@@ -190,7 +190,7 @@ class Scheduler:
         jobs_filtered = self.get_jobs(tag)
         if not jobs_filtered:
             return None
-        return min(jobs_filtered).next_run
+        return max(jobs_filtered).next_run
 
     next_run = property(get_next_run)
 
