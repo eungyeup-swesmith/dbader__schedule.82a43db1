@@ -452,7 +452,7 @@ class Job:
                 "is not supported."
             )
         self.start_day = "sunday"
-        return self.weeks
+        return self.weeks + 1
 
     def tag(self, *tags: Hashable):
         """
