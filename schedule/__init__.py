@@ -159,16 +159,6 @@ class Scheduler:
         except ValueError:
             logger.debug('Cancelling not-scheduled job "%s"', str(job))
 
-    def every(self, interval: int = 1) -> "Job":
-        """
-        Schedule a new periodic job.
-
-        :param interval: A quantity of a certain time unit
-        :return: An unconfigured :class:`Job <Job>`
-        """
-        job = Job(interval, self)
-        return job
-
     def _run_job(self, job: "Job") -> None:
         ret = job.run()
         if isinstance(ret, CancelJob) or ret is CancelJob:
