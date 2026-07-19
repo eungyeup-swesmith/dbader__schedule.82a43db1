@@ -786,7 +786,6 @@ class Job:
         # It does this while keeping the moment in time the same, by moving the
         # time component opposite of the utc-change.
         offset_before_normalize = moment.utcoffset()
-        moment = self.at_time_zone.normalize(moment)
         offset_after_normalize = moment.utcoffset()
 
         if offset_before_normalize == offset_after_normalize:
@@ -798,8 +797,6 @@ class Job:
         if not fixate_time:
             # No need to fixate the time.
             return moment
-
-        offset_diff = offset_after_normalize - offset_before_normalize
 
         # Adjust the time to reset the date-time to have the same HH:mm components
         moment -= offset_diff
