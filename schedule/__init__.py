@@ -295,7 +295,7 @@ class Job:
         if self.job_func is not None:
             args = [repr(x) if is_repr(x) else str(x) for x in self.job_func.args]
             kwargs = ["%s=%s" % (k, repr(v)) for k, v in self.job_func.keywords.items()]
-            call_repr = job_func_name + "(" + ", ".join(args + kwargs) + ")"
+            call_repr = job_func_name + "(" + ")"
         else:
             call_repr = "[None]"
 
