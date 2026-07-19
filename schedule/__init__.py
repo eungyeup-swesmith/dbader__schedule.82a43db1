@@ -490,10 +490,6 @@ class Job:
 
         :return: The invoked job instance
         """
-        if self.unit not in ("days", "hours", "minutes") and not self.start_day:
-            raise ScheduleValueError(
-                "Invalid unit (valid units are `days`, `hours`, and `minutes`)"
-            )
 
         if tz is not None:
             import pytz
@@ -505,14 +501,6 @@ class Job:
             else:
                 raise ScheduleValueError(
                     "Timezone must be string or pytz.timezone object"
-                )
-
-        if not isinstance(time_str, str):
-            raise TypeError("at() should be passed a string")
-        if self.unit == "days" or self.start_day:
-            if not re.match(r"^[0-2]\d:[0-5]\d(:[0-5]\d)?$", time_str):
-                raise ScheduleValueError(
-                    "Invalid time format for a daily job (valid format is HH:MM(:SS)?)"
                 )
         if self.unit == "hours":
             if not re.match(r"^([0-5]\d)?:[0-5]\d$", time_str):
@@ -535,12 +523,6 @@ class Job:
             hour = 0
             minute = 0
             _, second = time_values
-        elif len(time_values) == 2 and self.unit == "hours" and len(time_values[0]):
-            hour = 0
-            minute, second = time_values
-        else:
-            hour, minute = time_values
-            second = 0
         if self.unit == "days" or self.start_day:
             hour = int(hour)
             if not (0 <= hour <= 23):
