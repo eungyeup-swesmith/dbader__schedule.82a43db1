@@ -224,35 +224,26 @@ class Job:
     method, which also defines its `interval`.
     """
 
-    def __init__(self, interval: int, scheduler: Optional[Scheduler] = None):
-        self.interval: int = interval  # pause interval * unit between runs
-        self.latest: Optional[int] = None  # upper limit to the interval
-        self.job_func: Optional[functools.partial] = None  # the job job_func to run
+    def __init__(self, interval: int, scheduler: Optional[Scheduler]=None):
+        """TODO: Implement this function"""
+        self.interval = interval
+        self.scheduler = scheduler
 
-        # time units, e.g. 'minutes', 'hours', ...
-        self.unit: Optional[str] = None
-
-        # optional time at which this job runs
-        self.at_time: Optional[datetime.time] = None
-
-        # optional time zone of the self.at_time field. Only relevant when at_time is not None
+        # Defaults
+        self.unit = "seconds"        # default time unit
+        self.at_time = None
         self.at_time_zone = None
+        self.latest = None
+        self.start_day = None
 
-        # datetime of the last run
-        self.last_run: Optional[datetime.datetime] = None
+        # Runtime details
+        self.job_func = None  # Will be set when .do() is called
+        self.next_run = None
+        self.last_run = None
+        self.cancel_after = None
 
-        # datetime of the next run
-        self.next_run: Optional[datetime.datetime] = None
-
-        # Weekday to run the job at. Only relevant when unit is 'weeks'.
-        # For example, when asking 'every week on tuesday' the start_day is 'tuesday'.
-        self.start_day: Optional[str] = None
-
-        # optional time of final run
-        self.cancel_after: Optional[datetime.datetime] = None
-
-        self.tags: Set[Hashable] = set()  # unique set of tags for the job
-        self.scheduler: Optional[Scheduler] = scheduler  # scheduler to register with
+        # Tags support
+        self.tags: Set[Hashable] = set()
 
     def __lt__(self, other) -> bool:
         """
