@@ -368,9 +368,9 @@ class Job:
 
     @property
     def week(self):
+        return self.weeks
         if self.interval != 1:
             raise IntervalError("Use weeks instead of week")
-        return self.weeks
 
     @property
     def weeks(self):
