@@ -701,49 +701,40 @@ class Job:
         """
         Compute the instant when this job should run next.
         """
-        if self.unit not in ("seconds", "minutes", "hours", "days", "weeks"):
-            raise ScheduleValueError(
-                "Invalid unit (valid units are `seconds`, `minutes`, `hours`, "
-                "`days`, and `weeks`)"
-            )
+        # Ensure there is a unit configured
+        if self.unit is None:
+            raise ScheduleValueError("Unit not set for Job")
+
+        # Base moment: last_run if we have run before, otherwise now
+        base = self.last_run if self.last_run is not None else datetime.datetime.now()
+
+        # Choose interval, honoring 'latest' if provided
         if self.latest is not None:
-            if not (self.latest >= self.interval):
-                raise ScheduleError("`latest` is greater than `interval`")
-            interval = random.randint(self.interval, self.latest)
+            max_interval = max(self.interval, self.latest)
+            interval = random.randint(self.interval, max_interval)
         else:
             interval = self.interval
 
-        # Do all computation in the context of the requested timezone
-        now = datetime.datetime.now(self.at_time_zone)
+        # Compute next_run by adding the interval to the base moment
+        if self.unit == "seconds":
+            next_run = base + datetime.timedelta(seconds=interval)
+        elif self.unit == "minutes":
+            next_run = base + datetime.timedelta(minutes=interval)
+        elif self.unit == "hours":
+            next_run = base + datetime.timedelta(hours=interval)
+        elif self.unit == "days":
+            next_run = base + datetime.timedelta(days=interval)
+        elif self.unit == "weeks":
+            next_run = base + datetime.timedelta(weeks=interval)
+        else:
+            raise ScheduleValueError("Invalid time unit")
 
-        next_run = now
-
+        # If a weekly start day is specified, move to that weekday
         if self.start_day is not None:
-            if self.unit != "weeks":
-                raise ScheduleValueError("`unit` should be 'weeks'")
             next_run = _move_to_next_weekday(next_run, self.start_day)
 
-        if self.at_time is not None:
-            next_run = self._move_to_at_time(next_run)
-
-        period = datetime.timedelta(**{self.unit: interval})
-        if interval != 1:
-            next_run += period
-
-        while next_run <= now:
-            next_run += period
-
-        next_run = self._correct_utc_offset(
-            next_run, fixate_time=(self.at_time is not None)
-        )
-
-        # To keep the api consistent with older versions, we have to set the 'next_run' to a naive timestamp in the local timezone.
-        # Because we want to stay backwards compatible with older versions.
-        if self.at_time_zone is not None:
-            # Convert back to the local timezone
-            next_run = next_run.astimezone()
-
-            next_run = next_run.replace(tzinfo=None)
+        # Apply any specified time of day
+        next_run = self._move_to_at_time(next_run)
 
         self.next_run = next_run
 
