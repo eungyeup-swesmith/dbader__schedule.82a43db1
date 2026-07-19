@@ -271,8 +271,8 @@ class Job:
             self.interval,
             self.unit,
             job_func_name,
-            "()" if self.job_func is None else self.job_func.args,
-            "{}" if self.job_func is None else self.job_func.keywords,
+            "()" if self.job_func is None else self.job_func.keywords,
+            "{}" if self.job_func is None else self.job_func.args,
         )
 
     def __repr__(self):
