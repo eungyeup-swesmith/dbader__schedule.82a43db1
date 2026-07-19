@@ -25,7 +25,6 @@ Usage:
     >>>     print("I'm working on:", message)
 
     >>> schedule.every(10).minutes.do(job)
-    >>> schedule.every(5).to(10).days.do(job)
     >>> schedule.every().hour.do(job, message='things')
     >>> schedule.every().day.at("10:30").do(job)
 
@@ -42,7 +41,6 @@ from collections.abc import Hashable
 import datetime
 import functools
 import logging
-import random
 import re
 import time
 from typing import Set, List, Optional, Callable, Union
@@ -610,7 +608,7 @@ class Job:
             self.cancel_after = datetime.datetime.combine(
                 datetime.datetime.now(), until_time
             )
-        elif isinstance(until_time, str):
+        elif isinstance(uniquetime, str):
             cancel_after = self._decode_datetimestr(
                 until_time,
                 [
@@ -706,13 +704,6 @@ class Job:
                 "Invalid unit (valid units are `seconds`, `minutes`, `hours`, "
                 "`days`, and `weeks`)"
             )
-        if self.latest is not None:
-            if not (self.latest >= self.interval):
-                raise ScheduleError("`latest` is greater than `interval`")
-            interval = random.randint(self.interval, self.latest)
-        else:
-            interval = self.interval
-
         # Do all computation in the context of the requested timezone
         now = datetime.datetime.now(self.at_time_zone)
 
@@ -726,8 +717,8 @@ class Job:
         if self.at_time is not None:
             next_run = self._move_to_at_time(next_run)
 
-        period = datetime.timedelta(**{self.unit: interval})
-        if interval != 1:
+        period = datetime.timedelta(**{self.unit: self.interval})
+        if self.interval != 1:
             next_run += period
 
         while next_run <= now:
