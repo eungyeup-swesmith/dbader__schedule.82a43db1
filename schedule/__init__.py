@@ -573,10 +573,8 @@ class Job:
         self.latest = latest
         return self
 
-    def until(
-        self,
-        until_time: Union[datetime.datetime, datetime.timedelta, datetime.time, str],
-    ):
+    def until(self, until_time: Union[datetime.datetime, datetime.timedelta,
+        datetime.time, str]):
         """
         Schedule job to run until the specified moment.
 
@@ -601,17 +599,14 @@ class Job:
 
         :return: The invoked job instance
         """
-
         if isinstance(until_time, datetime.datetime):
-            self.cancel_after = until_time
+            until_dt = until_time
         elif isinstance(until_time, datetime.timedelta):
-            self.cancel_after = datetime.datetime.now() + until_time
+            until_dt = datetime.datetime.now() + until_time
         elif isinstance(until_time, datetime.time):
-            self.cancel_after = datetime.datetime.combine(
-                datetime.datetime.now(), until_time
-            )
+            until_dt = datetime.datetime.combine(datetime.date.today(), until_time)
         elif isinstance(until_time, str):
-            cancel_after = self._decode_datetimestr(
+            dt = self._decode_datetimestr(
                 until_time,
                 [
                     "%Y-%m-%d %H:%M:%S",
@@ -621,24 +616,19 @@ class Job:
                     "%H:%M",
                 ],
             )
-            if cancel_after is None:
-                raise ScheduleValueError("Invalid string format for until()")
-            if "-" not in until_time:
-                # the until_time is a time-only format. Set the date to today
-                now = datetime.datetime.now()
-                cancel_after = cancel_after.replace(
-                    year=now.year, month=now.month, day=now.day
-                )
-            self.cancel_after = cancel_after
+            if dt is None:
+                raise ScheduleValueError("Invalid time format for until()")
+            until_dt = dt
+            # If only time was provided (year == 1900), normalize to today
+            if until_dt.year == 1900:
+                until_dt = datetime.datetime.combine(datetime.date.today(), until_dt.time())
         else:
-            raise TypeError(
-                "until() takes a string, datetime.datetime, datetime.timedelta, "
-                "datetime.time parameter"
-            )
-        if self.cancel_after < datetime.datetime.now():
-            raise ScheduleValueError(
-                "Cannot schedule a job to run until a time in the past"
-            )
+            raise TypeError("until() expects datetime, timedelta, time, or str")
+
+        if until_dt <= datetime.datetime.now():
+            raise ScheduleValueError("until_time must be in the future")
+
+        self.cancel_after = until_dt
         return self
 
     def do(self, job_func: Callable, *args, **kwargs):
