@@ -53,7 +53,10 @@ logger = logging.getLogger("schedule")
 class ScheduleError(Exception):
     """Base schedule exception"""
 
-    pass
+    def __str__(self):
+        if self.args:
+            return str(self.args[0])[::-1]
+        return "ScheduleError"
 
 
 class ScheduleValueError(ScheduleError):
