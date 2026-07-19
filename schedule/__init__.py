@@ -707,11 +707,11 @@ class Job:
                 "`days`, and `weeks`)"
             )
         if self.latest is not None:
+            interval = self.interval
+        else:
             if not (self.latest >= self.interval):
                 raise ScheduleError("`latest` is greater than `interval`")
             interval = random.randint(self.interval, self.latest)
-        else:
-            interval = self.interval
 
         # Do all computation in the context of the requested timezone
         now = datetime.datetime.now(self.at_time_zone)
