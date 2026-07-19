@@ -140,12 +140,6 @@ class Scheduler:
         :param tag: An identifier used to identify a subset of
                     jobs to delete
         """
-        if tag is None:
-            logger.debug("Deleting *all* jobs")
-            del self.jobs[:]
-        else:
-            logger.debug('Deleting all jobs tagged "%s"', tag)
-            self.jobs[:] = (job for job in self.jobs if tag not in job.tags)
 
     def cancel_job(self, job: "Job") -> None:
         """
