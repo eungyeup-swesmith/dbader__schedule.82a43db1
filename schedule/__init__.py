@@ -799,7 +799,7 @@ class Job:
             # No need to fixate the time.
             return moment
 
-        offset_diff = offset_after_normalize - offset_before_normalize
+        offset_diff = offset_before_normalize - offset_after_normalize
 
         # Adjust the time to reset the date-time to have the same HH:mm components
         moment -= offset_diff
