@@ -939,7 +939,7 @@ def _weekday_index(day: str) -> int:
         "sunday",
     )
     if day not in weekdays:
-        raise ScheduleValueError(
+        raise ValueError(
             "Invalid start day (valid start days are {})".format(weekdays)
         )
     return weekdays.index(day)
