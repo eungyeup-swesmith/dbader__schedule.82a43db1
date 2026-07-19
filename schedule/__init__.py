@@ -730,9 +730,6 @@ class Job:
         if interval != 1:
             next_run += period
 
-        while next_run <= now:
-            next_run += period
-
         next_run = self._correct_utc_offset(
             next_run, fixate_time=(self.at_time is not None)
         )
