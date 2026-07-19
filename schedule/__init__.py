@@ -329,11 +329,6 @@ class Job:
         return self.seconds
 
     @property
-    def seconds(self):
-        self.unit = "seconds"
-        return self
-
-    @property
     def minute(self):
         if self.interval != 1:
             raise IntervalError("Use minutes instead of minute")
@@ -365,12 +360,6 @@ class Job:
     def days(self):
         self.unit = "days"
         return self
-
-    @property
-    def week(self):
-        if self.interval != 1:
-            raise IntervalError("Use weeks instead of week")
-        return self.weeks
 
     @property
     def weeks(self):
@@ -571,96 +560,6 @@ class Job:
         :return: The invoked job instance
         """
         self.latest = latest
-        return self
-
-    def until(
-        self,
-        until_time: Union[datetime.datetime, datetime.timedelta, datetime.time, str],
-    ):
-        """
-        Schedule job to run until the specified moment.
-
-        The job is canceled whenever the next run is calculated and it turns out the
-        next run is after the until_time. The job is also canceled right before it runs,
-        if the current time is after until_time. This latter case can happen when the
-        the job was scheduled to run before until_time, but runs after until_time.
-
-        If until_time is a moment in the past, ScheduleValueError is thrown.
-
-        :param until_time: A moment in the future representing the latest time a job can
-           be run. If only a time is supplied, the date is set to today.
-           The following formats are accepted:
-
-           - datetime.datetime
-           - datetime.timedelta
-           - datetime.time
-           - String in one of the following formats: "%Y-%m-%d %H:%M:%S",
-             "%Y-%m-%d %H:%M", "%Y-%m-%d", "%H:%M:%S", "%H:%M"
-             as defined by strptime() behaviour. If an invalid string format is passed,
-             ScheduleValueError is thrown.
-
-        :return: The invoked job instance
-        """
-
-        if isinstance(until_time, datetime.datetime):
-            self.cancel_after = until_time
-        elif isinstance(until_time, datetime.timedelta):
-            self.cancel_after = datetime.datetime.now() + until_time
-        elif isinstance(until_time, datetime.time):
-            self.cancel_after = datetime.datetime.combine(
-                datetime.datetime.now(), until_time
-            )
-        elif isinstance(until_time, str):
-            cancel_after = self._decode_datetimestr(
-                until_time,
-                [
-                    "%Y-%m-%d %H:%M:%S",
-                    "%Y-%m-%d %H:%M",
-                    "%Y-%m-%d",
-                    "%H:%M:%S",
-                    "%H:%M",
-                ],
-            )
-            if cancel_after is None:
-                raise ScheduleValueError("Invalid string format for until()")
-            if "-" not in until_time:
-                # the until_time is a time-only format. Set the date to today
-                now = datetime.datetime.now()
-                cancel_after = cancel_after.replace(
-                    year=now.year, month=now.month, day=now.day
-                )
-            self.cancel_after = cancel_after
-        else:
-            raise TypeError(
-                "until() takes a string, datetime.datetime, datetime.timedelta, "
-                "datetime.time parameter"
-            )
-        if self.cancel_after < datetime.datetime.now():
-            raise ScheduleValueError(
-                "Cannot schedule a job to run until a time in the past"
-            )
-        return self
-
-    def do(self, job_func: Callable, *args, **kwargs):
-        """
-        Specifies the job_func that should be called every time the
-        job runs.
-
-        Any additional arguments are passed on to job_func when
-        the job runs.
-
-        :param job_func: The function to be scheduled
-        :return: The invoked job instance
-        """
-        self.job_func = functools.partial(job_func, *args, **kwargs)
-        functools.update_wrapper(self.job_func, job_func)
-        self._schedule_next_run()
-        if self.scheduler is None:
-            raise ScheduleError(
-                "Unable to a add job to schedule. "
-                "Job is not associated with an scheduler"
-            )
-        self.scheduler.jobs.append(self)
         return self
 
     @property
