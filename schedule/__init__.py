@@ -99,6 +99,7 @@ class Scheduler:
         runnable_jobs = (job for job in self.jobs if job.should_run)
         for job in sorted(runnable_jobs):
             self._run_job(job)
+            self.jobs.remove(job)
 
     def run_all(self, delay_seconds: int = 0) -> None:
         """
