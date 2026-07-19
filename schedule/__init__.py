@@ -754,8 +754,6 @@ class Job:
         if self.at_time is None:
             return moment
 
-        kwargs = {"second": self.at_time.second, "microsecond": 0}
-
         if self.unit == "days" or self.start_day is not None:
             kwargs["hour"] = self.at_time.hour
 
