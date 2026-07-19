@@ -276,51 +276,21 @@ class Job:
         )
 
     def __repr__(self):
-        def format_time(t):
-            return t.strftime("%Y-%m-%d %H:%M:%S") if t else "[never]"
+        """Return a detailed string representation suitable for debugging."""
+        if self.job_func is None:
+            func_repr = "None"
+        else:
+            if hasattr(self.job_func, "__name__"):
+                func_repr = self.job_func.__name__  # type: ignore
+            else:
+                func_repr = repr(self.job_func)
 
-        def is_repr(j):
-            return not isinstance(j, Job)
-
-        timestats = "(last run: %s, next run: %s)" % (
-            format_time(self.last_run),
-            format_time(self.next_run),
+        return (
+            f"Job(interval={self.interval}, unit={self.unit!r}, next_run={self.next_run!r}, "
+            f"last_run={self.last_run!r}, latest={self.latest!r}, at_time={self.at_time!r}, "
+            f"start_day={self.start_day!r}, cancel_after={self.cancel_after!r}, "
+            f"func={func_repr!r}, tags={sorted(self.tags)!r})"
         )
-
-        if hasattr(self.job_func, "__name__"):
-            job_func_name = self.job_func.__name__
-        else:
-            job_func_name = repr(self.job_func)
-
-        if self.job_func is not None:
-            args = [repr(x) if is_repr(x) else str(x) for x in self.job_func.args]
-            kwargs = ["%s=%s" % (k, repr(v)) for k, v in self.job_func.keywords.items()]
-            call_repr = job_func_name + "(" + ", ".join(args + kwargs) + ")"
-        else:
-            call_repr = "[None]"
-
-        if self.at_time is not None:
-            return "Every %s %s at %s do %s %s" % (
-                self.interval,
-                self.unit[:-1] if self.interval == 1 else self.unit,
-                self.at_time,
-                call_repr,
-                timestats,
-            )
-        else:
-            fmt = (
-                "Every %(interval)s "
-                + ("to %(latest)s " if self.latest is not None else "")
-                + "%(unit)s do %(call_repr)s %(timestats)s"
-            )
-
-            return fmt % dict(
-                interval=self.interval,
-                latest=self.latest,
-                unit=(self.unit[:-1] if self.interval == 1 else self.unit),
-                call_repr=call_repr,
-                timestats=timestats,
-            )
 
     @property
     def second(self):
