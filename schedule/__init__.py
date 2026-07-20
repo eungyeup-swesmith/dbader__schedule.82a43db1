@@ -540,7 +540,6 @@ class Job:
             minute, second = time_values
         else:
             hour, minute = time_values
-            second = 0
         if self.unit == "days" or self.start_day:
             hour = int(hour)
             if not (0 <= hour <= 23):
@@ -551,9 +550,7 @@ class Job:
             hour = 0
         elif self.unit == "minutes":
             hour = 0
-            minute = 0
         hour = int(hour)
-        minute = int(minute)
         second = int(second)
         self.at_time = datetime.time(hour, minute, second)
         return self
