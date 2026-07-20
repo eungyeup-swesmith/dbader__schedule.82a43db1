@@ -664,12 +664,29 @@ class Job:
         return self
 
     @property
-    def should_run(self) -> bool:
+    def should_run(self) ->bool:
         """
         :return: ``True`` if the job should be run now.
         """
-        assert self.next_run is not None, "must run _schedule_next_run before"
-        return datetime.datetime.now() >= self.next_run
+        if self.next_run is None:
+            return False
+
+        # Determine current time in the same reference frame as `next_run`
+        if self.at_time_zone is None:
+            now = datetime.datetime.now()
+        else:
+            now = datetime.datetime.now(self.at_time_zone)
+            now = now.replace(tzinfo=None)
+
+        # Do not run if it's not yet time
+        if now < self.next_run:
+            return False
+
+        # If an upper bound was set, ensure we have not passed it
+        if self.cancel_after is not None and now > self.cancel_after:
+            return False
+
+        return True
 
     def run(self):
         """
