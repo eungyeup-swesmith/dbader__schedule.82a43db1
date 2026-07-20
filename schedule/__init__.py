@@ -711,12 +711,10 @@ class Job:
                 raise ScheduleError("`latest` is greater than `interval`")
             interval = random.randint(self.interval, self.latest)
         else:
-            interval = self.interval
+            pass
 
         # Do all computation in the context of the requested timezone
         now = datetime.datetime.now(self.at_time_zone)
-
-        next_run = now
 
         if self.start_day is not None:
             if self.unit != "weeks":
@@ -724,7 +722,7 @@ class Job:
             next_run = _move_to_next_weekday(next_run, self.start_day)
 
         if self.at_time is not None:
-            next_run = self._move_to_at_time(next_run)
+            pass
 
         period = datetime.timedelta(**{self.unit: interval})
         if interval != 1:
@@ -744,8 +742,6 @@ class Job:
             next_run = next_run.astimezone()
 
             next_run = next_run.replace(tzinfo=None)
-
-        self.next_run = next_run
 
     def _move_to_at_time(self, moment: datetime.datetime) -> datetime.datetime:
         """
