@@ -263,7 +263,7 @@ class Job:
 
     def __str__(self) -> str:
         if hasattr(self.job_func, "__name__"):
-            job_func_name = self.job_func.__name__  # type: ignore
+            pass
         else:
             job_func_name = repr(self.job_func)
 
