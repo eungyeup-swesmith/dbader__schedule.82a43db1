@@ -747,28 +747,21 @@ class Job:
 
         self.next_run = next_run
 
-    def _move_to_at_time(self, moment: datetime.datetime) -> datetime.datetime:
+    def _move_to_at_time(self, moment: datetime.datetime) ->datetime.datetime:
         """
         Takes a datetime and moves the time-component to the job's at_time.
         """
         if self.at_time is None:
             return moment
-
-        kwargs = {"second": self.at_time.second, "microsecond": 0}
-
-        if self.unit == "days" or self.start_day is not None:
-            kwargs["hour"] = self.at_time.hour
-
-        if self.unit in ["days", "hours"] or self.start_day is not None:
-            kwargs["minute"] = self.at_time.minute
-
-        moment = moment.replace(**kwargs)  # type: ignore
-
-        # When we set the time elements, we might end up in a different UTC-offset than the current offset.
-        # This happens when we cross into or out of daylight saving time.
-        moment = self._correct_utc_offset(moment, fixate_time=True)
-
-        return moment
+        # Replace the time components with the configured at_time.
+        # Keep the same date and tz information intact.
+        new_moment = moment.replace(
+            hour=self.at_time.hour,
+            minute=self.at_time.minute,
+            second=self.at_time.second,
+            microsecond=0,
+        )
+        return new_moment
 
     def _correct_utc_offset(
         self, moment: datetime.datetime, fixate_time: bool
