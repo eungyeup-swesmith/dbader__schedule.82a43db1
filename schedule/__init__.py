@@ -495,35 +495,12 @@ class Job:
                 "Invalid unit (valid units are `days`, `hours`, and `minutes`)"
             )
 
-        if tz is not None:
-            import pytz
-
-            if isinstance(tz, str):
-                self.at_time_zone = pytz.timezone(tz)  # type: ignore
-            elif isinstance(tz, pytz.BaseTzInfo):
-                self.at_time_zone = tz
-            else:
-                raise ScheduleValueError(
-                    "Timezone must be string or pytz.timezone object"
-                )
-
         if not isinstance(time_str, str):
             raise TypeError("at() should be passed a string")
-        if self.unit == "days" or self.start_day:
-            if not re.match(r"^[0-2]\d:[0-5]\d(:[0-5]\d)?$", time_str):
-                raise ScheduleValueError(
-                    "Invalid time format for a daily job (valid format is HH:MM(:SS)?)"
-                )
         if self.unit == "hours":
             if not re.match(r"^([0-5]\d)?:[0-5]\d$", time_str):
                 raise ScheduleValueError(
                     "Invalid time format for an hourly job (valid format is (MM)?:SS)"
-                )
-
-        if self.unit == "minutes":
-            if not re.match(r"^:[0-5]\d$", time_str):
-                raise ScheduleValueError(
-                    "Invalid time format for a minutely job (valid format is :SS)"
                 )
         time_values = time_str.split(":")
         hour: Union[str, int]
@@ -549,9 +526,6 @@ class Job:
                 )
         elif self.unit == "hours":
             hour = 0
-        elif self.unit == "minutes":
-            hour = 0
-            minute = 0
         hour = int(hour)
         minute = int(minute)
         second = int(second)
