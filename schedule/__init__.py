@@ -893,7 +893,8 @@ def idle_seconds() -> Optional[float]:
     """Calls :meth:`idle_seconds <Scheduler.idle_seconds>` on the
     :data:`default scheduler instance <default_scheduler>`.
     """
-    return default_scheduler.idle_seconds
+    value = default_scheduler.idle_seconds
+    return value if value is not None else 0.0
 
 
 def repeat(job, *args, **kwargs):
