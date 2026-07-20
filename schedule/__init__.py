@@ -683,18 +683,60 @@ class Job:
                  deadline is reached.
 
         """
-        if self._is_overdue(datetime.datetime.now()):
-            logger.debug("Cancelling job %s", self)
-            return CancelJob
+        # Helper to convert dt to naive (local) time for safe comparisons
+        def _to_naive(dt: Optional[datetime.datetime]) -> Optional[datetime.datetime]:
+            if dt is None:
+                return None
+            if dt.tzinfo is None:
+                return dt
+            return dt.astimezone().replace(tzinfo=None)
 
-        logger.debug("Running job %s", self)
-        ret = self.job_func()
-        self.last_run = datetime.datetime.now()
+        # Current time (aware if a timezone is configured, else naive)
+        now = datetime.datetime.now(self.at_time_zone) if self.at_time_zone is not None else datetime.datetime.now()
+
+        # Normalize for safe comparisons
+        now_naive = _to_naive(now)
+        next_run_naive = _to_naive(self.next_run)
+        cancel_after_naive = _to_naive(self.cancel_after)
+
+        # If a deadline exists, cancel before running if we're already past it.
+        if cancel_after_naive is not None and now_naive is not None:
+            if now_naive > cancel_after_naive:
+                return CancelJob
+
+            # If the next run is scheduled after the deadline, cancel after this run.
+            if next_run_naive is not None and next_run_naive > cancel_after_naive:
+                # Do not run now; we cancel after this run by returning CancelJob
+                # However, per the contract, we should cancel after (i.e., return CancelJob),
+                # but we must also not run the job if next_run is past the deadline.
+                # Since the next_run is in the past relative to the deadline, cancel now.
+                return CancelJob
+
+        # If no next_run or not yet time to run, do nothing
+        if self.next_run is None:
+            return None
+
+        # Determine if it's time to run (compare naive times)
+        if now_naive is not None and next_run_naive is not None:
+            if now_naive < next_run_naive:
+                return None
+
+        # Execute the job
+        ret = None
+        if self.job_func is not None:
+            ret = self.job_func()
+
+        # Update last_run and schedule the next run
+        self.last_run = now
+
         self._schedule_next_run()
 
-        if self._is_overdue(self.next_run):
-            logger.debug("Cancelling job %s", self)
-            return CancelJob
+        # After scheduling, check if the next run exceeds the deadline.
+        next_run_naive_after = _to_naive(self.next_run)
+        if cancel_after_naive is not None and next_run_naive_after is not None:
+            if next_run_naive_after > cancel_after_naive:
+                return CancelJob
+
         return ret
 
     def _schedule_next_run(self) -> None:
