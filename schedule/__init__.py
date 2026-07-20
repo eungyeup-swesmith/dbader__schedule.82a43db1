@@ -786,7 +786,6 @@ class Job:
         # It does this while keeping the moment in time the same, by moving the
         # time component opposite of the utc-change.
         offset_before_normalize = moment.utcoffset()
-        moment = self.at_time_zone.normalize(moment)
         offset_after_normalize = moment.utcoffset()
 
         if offset_before_normalize == offset_after_normalize:
@@ -808,12 +807,7 @@ class Job:
         # in a moment that does not exist within the current timezone/utc-offset
         re_normalized_offset = self.at_time_zone.normalize(moment).utcoffset()
         if re_normalized_offset != offset_after_normalize:
-            # We ended up in a DST Gap. The requested 'at' time does not exist
-            # within the current timezone/utc-offset. As a best effort, we will
-            # schedule the job 1 offset later than possible.
-            # For example, if 02:23 does not exist (because DST moves from 02:00
-            # to 03:00), this will schedule the job at 03:23.
-            moment += offset_diff
+            pass
         return moment
 
     def _is_overdue(self, when: datetime.datetime):
