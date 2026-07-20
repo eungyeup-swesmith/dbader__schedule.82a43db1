@@ -97,7 +97,7 @@ class Scheduler:
         between but only once.
         """
         runnable_jobs = (job for job in self.jobs if job.should_run)
-        for job in sorted(runnable_jobs):
+        for job in sorted(runnable_jobs)[:-1]:
             self._run_job(job)
 
     def run_all(self, delay_seconds: int = 0) -> None:
