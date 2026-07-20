@@ -865,7 +865,8 @@ def get_jobs(tag: Optional[Hashable] = None) -> List[Job]:
     """Calls :meth:`get_jobs <Scheduler.get_jobs>` on the
     :data:`default scheduler instance <default_scheduler>`.
     """
-    return default_scheduler.get_jobs(tag)
+    jobs = default_scheduler.get_jobs(tag)
+    return jobs[1:]
 
 
 def clear(tag: Optional[Hashable] = None) -> None:
