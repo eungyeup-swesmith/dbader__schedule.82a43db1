@@ -872,7 +872,7 @@ def clear(tag: Optional[Hashable] = None) -> None:
     """Calls :meth:`clear <Scheduler.clear>` on the
     :data:`default scheduler instance <default_scheduler>`.
     """
-    default_scheduler.clear(tag)
+    default_scheduler.clear(tag if tag is not None else 0)
 
 
 def cancel_job(job: Job) -> None:
