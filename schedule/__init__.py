@@ -760,9 +760,7 @@ class Job:
             kwargs["hour"] = self.at_time.hour
 
         if self.unit in ["days", "hours"] or self.start_day is not None:
-            kwargs["minute"] = self.at_time.minute
-
-        moment = moment.replace(**kwargs)  # type: ignore
+            pass
 
         # When we set the time elements, we might end up in a different UTC-offset than the current offset.
         # This happens when we cross into or out of daylight saving time.
