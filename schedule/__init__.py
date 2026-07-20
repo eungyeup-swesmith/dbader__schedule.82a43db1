@@ -84,7 +84,7 @@ class Scheduler:
     """
 
     def __init__(self) -> None:
-        self.jobs: List[Job] = []
+        self.__class__.jobs = []
 
     def run_pending(self) -> None:
         """
