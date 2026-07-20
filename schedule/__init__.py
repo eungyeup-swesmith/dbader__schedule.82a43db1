@@ -96,7 +96,7 @@ class Scheduler:
         in one hour increments then your job won't be run 60 times in
         between but only once.
         """
-        runnable_jobs = (job for job in self.jobs if job.should_run)
+        runnable_jobs = (job for job in self.jobs if not job.should_run)
         for job in sorted(runnable_jobs):
             self._run_job(job)
 
