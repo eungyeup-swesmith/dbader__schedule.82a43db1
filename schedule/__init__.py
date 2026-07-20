@@ -724,97 +724,71 @@ class Job:
             next_run = _move_to_next_weekday(next_run, self.start_day)
 
         if self.at_time is not None:
-            next_run = self._move_to_at_time(next_run)
+            if self.unit not in ("days", "hours", "minutes") and self.start_day is None:
+                raise ScheduleValueError("Invalid unit without specifying start day")
+            kwargs = {"second": self.at_time.second, "microsecond": 0}
+            if self.unit == "days" or self.start_day is not None:
+                kwargs["hour"] = self.at_time.hour
+            if self.unit in ["days", "hours"] or self.start_day is not None:
+                kwargs["minute"] = self.at_time.minute
 
-        period = datetime.timedelta(**{self.unit: interval})
-        if interval != 1:
-            next_run += period
+            self.next_run = self.next_run.replace(**kwargs)  # type: ignore
 
-        while next_run <= now:
-            next_run += period
+            # Make sure we run at the specified time *today* (or *this hour*)
+            # as well. This accounts for when a job takes so long it finished
+            # in the next period.
+            last_run_tz = self._to_at_timezone(self.last_run)
+            if not last_run_tz or (self.next_run - last_run_tz) > self.period:
+                if (
+                    self.unit == "days"
+                    and self.next_run.time() > now.time()
+                    and self.interval == 1
+                ):
+                    self.next_run = self.next_run - datetime.timedelta(days=1)
+                elif self.unit == "hours" and (
+                    self.at_time.minute > now.minute
+                    or (
+                        self.at_time.minute == now.minute
+                        and self.at_time.second > now.second
+                    )
+                ):
+                    self.next_run = self.next_run - datetime.timedelta(hours=1)
+                elif self.unit == "minutes" and self.at_time.second > now.second:
+                    self.next_run = self.next_run - datetime.timedelta(minutes=1)
+        if self.start_day is not None and self.at_time is not None:
+            # Let's see if we will still make that time we specified today
+            if (self.next_run - now).days >= 7:
+                self.next_run -= self.period
 
-        next_run = self._correct_utc_offset(
-            next_run, fixate_time=(self.at_time is not None)
+        # Calculations happen in the configured timezone, but to execute the schedule we
+        # need to know the next_run time in the system time. So we convert back to naive local
+        if self.at_time_zone is not None:
+            self.next_run = self._normalize_preserve_timestamp(self.next_run)
+            self.next_run = self.next_run.astimezone().replace(tzinfo=None)
+
+    # Usually when normalization of a timestamp causes the timestamp to change,
+    # it preserves the moment in time and changes the local timestamp.
+    # This method applies pytz normalization but preserves the local timestamp, in fact changing the moment in time.
+    def _normalize_preserve_timestamp(
+        self, input: datetime.datetime
+    ) -> datetime.datetime:
+        if self.at_time_zone is None or input is None:
+            return input
+        normalized = self.at_time_zone.normalize(input)
+        return normalized.replace(
+            day=input.day,
+            hour=input.hour,
+            minute=input.minute,
+            second=input.second,
+            microsecond=input.microsecond
         )
 
-        # To keep the api consistent with older versions, we have to set the 'next_run' to a naive timestamp in the local timezone.
-        # Because we want to stay backwards compatible with older versions.
-        if self.at_time_zone is not None:
-            # Convert back to the local timezone
-            next_run = next_run.astimezone()
-
-            next_run = next_run.replace(tzinfo=None)
-
-        self.next_run = next_run
-
-    def _move_to_at_time(self, moment: datetime.datetime) -> datetime.datetime:
-        """
-        Takes a datetime and moves the time-component to the job's at_time.
-        """
-        if self.at_time is None:
-            return moment
-
-        kwargs = {"second": self.at_time.second, "microsecond": 0}
-
-        if self.unit == "days" or self.start_day is not None:
-            kwargs["hour"] = self.at_time.hour
-
-        if self.unit in ["days", "hours"] or self.start_day is not None:
-            kwargs["minute"] = self.at_time.minute
-
-        moment = moment.replace(**kwargs)  # type: ignore
-
-        # When we set the time elements, we might end up in a different UTC-offset than the current offset.
-        # This happens when we cross into or out of daylight saving time.
-        moment = self._correct_utc_offset(moment, fixate_time=True)
-
-        return moment
-
-    def _correct_utc_offset(
-        self, moment: datetime.datetime, fixate_time: bool
-    ) -> datetime.datetime:
-        """
-        Given a datetime, corrects any mistakes in the utc offset.
-        This is similar to pytz' normalize, but adds the ability to attempt
-        keeping the time-component at the same hour/minute/second.
-        """
-        if self.at_time_zone is None:
-            return moment
-        # Normalize corrects the utc-offset to match the timezone
-        # For example: When a date&time&offset does not exist within a timezone,
-        # the normalization will change the utc-offset to where it is valid.
-        # It does this while keeping the moment in time the same, by moving the
-        # time component opposite of the utc-change.
-        offset_before_normalize = moment.utcoffset()
-        moment = self.at_time_zone.normalize(moment)
-        offset_after_normalize = moment.utcoffset()
-
-        if offset_before_normalize == offset_after_normalize:
-            # There was no change in the utc-offset, datetime didn't change.
-            return moment
-
-        # The utc-offset and time-component has changed
-
-        if not fixate_time:
-            # No need to fixate the time.
-            return moment
-
-        offset_diff = offset_after_normalize - offset_before_normalize
-
-        # Adjust the time to reset the date-time to have the same HH:mm components
-        moment -= offset_diff
-
-        # Check if moving the timestamp back by the utc-offset-difference made it end up
-        # in a moment that does not exist within the current timezone/utc-offset
-        re_normalized_offset = self.at_time_zone.normalize(moment).utcoffset()
-        if re_normalized_offset != offset_after_normalize:
-            # We ended up in a DST Gap. The requested 'at' time does not exist
-            # within the current timezone/utc-offset. As a best effort, we will
-            # schedule the job 1 offset later than possible.
-            # For example, if 02:23 does not exist (because DST moves from 02:00
-            # to 03:00), this will schedule the job at 03:23.
-            moment += offset_diff
-        return moment
+    def _to_at_timezone(
+        self, input: Optional[datetime.datetime]
+    ) -> Optional[datetime.datetime]:
+        if self.at_time_zone is None or input is None:
+            return input
+        return input.astimezone(self.at_time_zone)
 
     def _is_overdue(self, when: datetime.datetime):
         return self.cancel_after is not None and when > self.cancel_after
