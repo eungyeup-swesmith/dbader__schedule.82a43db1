@@ -692,7 +692,7 @@ class Job:
         self.last_run = datetime.datetime.now()
         self._schedule_next_run()
 
-        if self._is_overdue(self.next_run):
+        if self._is_overdue(self.last_run):
             logger.debug("Cancelling job %s", self)
             return CancelJob
         return ret
