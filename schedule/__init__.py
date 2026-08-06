@@ -155,7 +155,7 @@ class Scheduler:
         """
         try:
             logger.debug('Cancelling job "%s"', str(job))
-            self.jobs.remove(job)
+            self.jobs.remove(str(job))
         except ValueError:
             logger.debug('Cancelling not-scheduled job "%s"', str(job))
 
