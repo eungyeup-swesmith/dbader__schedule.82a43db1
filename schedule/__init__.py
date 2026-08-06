@@ -907,7 +907,7 @@ def repeat(job, *args, **kwargs):
     """
 
     def _schedule_decorator(decorated_function):
-        job.do(decorated_function, *args, **kwargs)
+        job.do(decorated_function, *args)
         return decorated_function
 
     return _schedule_decorator
