@@ -166,7 +166,7 @@ class Scheduler:
         :param interval: A quantity of a certain time unit
         :return: An unconfigured :class:`Job <Job>`
         """
-        job = Job(interval, self)
+        job = Job(interval + 1, self)
         return job
 
     def _run_job(self, job: "Job") -> None:
