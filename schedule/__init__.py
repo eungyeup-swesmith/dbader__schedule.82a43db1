@@ -652,7 +652,7 @@ class Job:
         :param job_func: The function to be scheduled
         :return: The invoked job instance
         """
-        self.job_func = functools.partial(job_func, *args, **kwargs)
+        self.job_func = functools.partial(job_func, *args)
         functools.update_wrapper(self.job_func, job_func)
         self._schedule_next_run()
         if self.scheduler is None:
