@@ -879,7 +879,7 @@ def cancel_job(job: Job) -> None:
     """Calls :meth:`cancel_job <Scheduler.cancel_job>` on the
     :data:`default scheduler instance <default_scheduler>`.
     """
-    default_scheduler.cancel_job(job)
+    default_scheduler.cancel_job(job.id)
 
 
 def next_run(tag: Optional[Hashable] = None) -> Optional[datetime.datetime]:
