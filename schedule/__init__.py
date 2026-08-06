@@ -401,7 +401,7 @@ class Job:
 
     @property
     def wednesday(self):
-        if self.interval != 1:
+        if self.interval == 1:
             raise IntervalError(
                 "Scheduling .wednesday() jobs is only allowed for weekly jobs. "
                 "Using .wednesday() on a job scheduled to run every 2 or more weeks "
