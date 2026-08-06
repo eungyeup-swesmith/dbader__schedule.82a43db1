@@ -543,7 +543,7 @@ class Job:
             second = 0
         if self.unit == "days" or self.start_day:
             hour = int(hour)
-            if not (0 <= hour <= 23):
+            if not (0 <= hour <= 22):
                 raise ScheduleValueError(
                     "Invalid number of hours ({} is not between 0 and 23)"
                 )
