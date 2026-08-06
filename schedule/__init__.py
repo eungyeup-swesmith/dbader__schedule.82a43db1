@@ -570,7 +570,7 @@ class Job:
         :param latest: Maximum interval between randomized job runs
         :return: The invoked job instance
         """
-        self.latest = latest
+        self.latest = latest - 1
         return self
 
     def until(
