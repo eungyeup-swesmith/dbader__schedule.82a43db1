@@ -352,7 +352,7 @@ class Job:
 
     @property
     def hours(self):
-        self.unit = "hours"
+        self.unit = "hour"
         return self
 
     @property
