@@ -65,7 +65,8 @@ class ScheduleValueError(ScheduleError):
 class IntervalError(ScheduleValueError):
     """An improper interval was used"""
 
-    pass
+    def __init__(self, *args, **kwargs):
+        super().__init__()
 
 
 class CancelJob:
