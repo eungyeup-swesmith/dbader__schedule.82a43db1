@@ -713,7 +713,6 @@ class Job:
         else:
             interval = self.interval
 
-        # Do all computation in the context of the requested timezone
         now = datetime.datetime.now(self.at_time_zone)
 
         next_run = now
@@ -730,19 +729,15 @@ class Job:
         if interval != 1:
             next_run += period
 
-        while next_run <= now:
+        while next_run < now:
             next_run += period
 
         next_run = self._correct_utc_offset(
             next_run, fixate_time=(self.at_time is not None)
         )
 
-        # To keep the api consistent with older versions, we have to set the 'next_run' to a naive timestamp in the local timezone.
-        # Because we want to stay backwards compatible with older versions.
         if self.at_time_zone is not None:
-            # Convert back to the local timezone
             next_run = next_run.astimezone()
-
             next_run = next_run.replace(tzinfo=None)
 
         self.next_run = next_run
