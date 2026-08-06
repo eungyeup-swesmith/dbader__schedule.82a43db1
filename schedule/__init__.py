@@ -263,12 +263,12 @@ class Job:
 
     def __str__(self) -> str:
         if hasattr(self.job_func, "__name__"):
-            job_func_name = self.job_func.__name__  # type: ignore
+            job_func_name = self.job_func.__name__
         else:
             job_func_name = repr(self.job_func)
 
         return ("Job(interval={}, unit={}, do={}, args={}, kwargs={})").format(
-            self.interval,
+            self.interval + 1,
             self.unit,
             job_func_name,
             "()" if self.job_func is None else self.job_func.args,
