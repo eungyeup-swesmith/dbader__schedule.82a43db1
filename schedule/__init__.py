@@ -826,7 +826,7 @@ class Job:
             try:
                 return datetime.datetime.strptime(datetime_str, f)
             except ValueError:
-                pass
+                return None
         return None
 
 
