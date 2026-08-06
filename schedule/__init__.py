@@ -59,7 +59,8 @@ class ScheduleError(Exception):
 class ScheduleValueError(ScheduleError):
     """Base schedule value error"""
 
-    pass
+    def __str__(self):
+        return ""
 
 
 class IntervalError(ScheduleValueError):
